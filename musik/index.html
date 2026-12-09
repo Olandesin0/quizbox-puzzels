@@ -172,6 +172,7 @@
 
   <section class="ansicht" id="v-spreek"></section>
   <section class="ansicht" id="v-slim"></section>
+  <section class="ansicht" id="v-ton"></section>
 
   <footer>♪ <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a> · <span id="t-fuss"></span></footer>
 </main>
@@ -256,12 +257,13 @@
   const sm = start.match(/^s_(\d+)_([sj])$/) || (url.get('spreek') ? [null, url.get('spreek'), url.get('rolle') === 'j' ? 'j' : 's'] : null);
   if (sm) { modus = 'spreek'; ids = [sm[1]]; rolle = sm[2]; }
   else if (/^k_/.test(start) || url.get('slim')) { modus = 'slim'; ids = [start.slice(2) || url.get('slim')]; }
+  else if (/^t_/.test(start) || url.get('ton')) { modus = 'ton'; ids = [start.slice(2) || url.get('ton')]; }
   else if (/^c_/.test(start)) { modus = 'cover'; ids = start.slice(2).split('_'); }
   else if (/^[pd]_/.test(start)) ids = start.slice(2).split('_');
   else if (url.get('cover')) { modus = 'cover'; ids = url.get('cover').split(','); }
   else if (url.get('ids')) ids = url.get('ids').split(',');
   else if (url.get('id')) ids = [url.get('id')];
-  if (modus !== 'slim') ids = [...new Set(ids.map(s => s.trim()).filter(s => /^\d+$/.test(s)))];
+  if (modus !== 'slim' && modus !== 'ton') ids = [...new Set(ids.map(s => s.trim()).filter(s => /^\d+$/.test(s)))];
   $('t-modus').textContent = modus === 'cover' ? T.modusCover : modus === 'spreek' ? (sprache === 'nl' ? 'Spreekbeurt' : 'Vortrag') : T.modusIntro;
 
   // ---------- Hilfen
@@ -793,6 +795,7 @@
   $('nochmal').onclick = () => { fragen = mischen(fragen); spieler.forEach(s => { s.punkte = 0; }); pos = 0; zeigeAnsicht('v-spiel'); frageZeigen(); };
 
   if (modus === 'slim') { slimStarten(); return; }
+  if (modus === 'ton') { tonStarten(); return; }
   if (modus === 'spreek') { spreekStarten(); return; }
   startZeichnen();
   zeigeAnsicht('v-start');
@@ -1180,6 +1183,334 @@
       haptik('notificationOccurred', 'success');
     }
 
+    setup();
+  }
+
+  // ================= GERÄUSCH-ZEITREISE =================
+  function tonTest() { return [
+    { id: 'klingelton', zeit: '90', quelle: 'synth',
+      de: ['Handy-Klingelton', ['Spieluhr', 'Türklingel mit Melodie', 'Eiswagen-Melodie'],
+           'Der Klingelton der Handys aus den 90ern stammt aus einem Gitarrenwalzer von Francisco Tárrega (1902). Später hörte man ihn überall.'],
+      nl: ['Beltoon van een mobieltje', ['Speeldoos', 'Deurbel met melodie', 'IJscowagen'],
+           'De beltoon van de mobieltjes uit de jaren 90 komt uit een gitaarwals van Francisco Tárrega (1902). Later hoorde je hem overal.'] },
+    { id: 'sms', zeit: '00', quelle: 'synth',
+      de: ['SMS ist angekommen', ['Pager / Piepser', 'Mikrowelle ist fertig', 'Scanner an der Supermarktkasse'],
+           'Das ist Morsecode: ··· −− ··· heißt „SMS“. Mit den SMS-Flatrates war der Ton in den 2000ern überall zu hören.'],
+      nl: ['Sms ontvangen', ['Pieper / semafoon', 'Magnetron is klaar', 'Scanner bij de kassa'],
+           'Dit is morse: ··· −− ··· betekent "SMS". In de jaren 00 hoorde je dit geluid overal.'] },
+    { id: 'modem', zeit: '90', quelle: 'commons', datei: 'Dial_up_modem_noises.ogg',
+      de: ['Einwahl ins Internet mit dem Modem', ['Faxgerät sendet', 'Kassette mit Bandsalat', 'Kurzwellenradio sucht einen Sender'],
+           'So klang das Internet bis etwa 2005: Das Modem „sprach“ über die Telefonleitung. Solange man online war, war das Telefon besetzt.'],
+      nl: ['Inbellen op internet met een modem', ['Faxapparaat verstuurt', 'Cassettebandje in de knoop', 'Kortegolfradio zoekt een zender'],
+           'Zo klonk internet tot ongeveer 2005: het modem "praatte" via de telefoonlijn. Zolang je online was, was de telefoon bezet.'] },
+    { id: 'fax', zeit: '80', quelle: 'synth',
+      de: ['Faxgerät baut eine Verbindung auf', ['Einwahl ins Internet', 'Anrufbeantworter spult zurück', 'Fernschreiber (Telex)'],
+           'Erst piept das sendende Gerät (1100 Hz), dann antwortet der Empfänger mit einem hohen Ton (2100 Hz). In den 80ern eroberte das Fax die Büros.'],
+      nl: ['Faxapparaat maakt verbinding', ['Inbellen op internet', 'Antwoordapparaat spoelt terug', 'Telexmachine'],
+           'Eerst piept het verzendende apparaat (1100 Hz), dan antwoordt de ontvanger met een hoge toon (2100 Hz). In de jaren 80 veroverde de fax de kantoren.'] },
+    { id: 'testbild', zeit: '70', quelle: 'synth',
+      de: ['Sendeschluss mit Testbild', ['Hörtest beim Ohrenarzt', 'Probealarm der Sirenen', 'Wählton des Telefons'],
+           'Früher sendete das Fernsehen nachts nicht. Nach Sendeschluss kam das Testbild mit einem gleichmäßigen Pfeifton von 1000 Hz.'],
+      nl: ['Einde van de uitzending met testbeeld', ['Gehoortest bij de KNO-arts', 'Proefalarm van de sirenes', 'Kiestoon van de telefoon'],
+           'Vroeger zond de tv \'s nachts niet uit. Na de laatste uitzending kwam het testbeeld met een constante pieptoon van 1000 Hz.'] },
+    { id: 'roehre', zeit: '80', quelle: 'synth',
+      de: ['Röhrenfernseher wird eingeschaltet', ['Staubsauger startet', 'Kühlschrank brummt', 'Radio zwischen zwei Sendern'],
+           'Typisch: das „Klack-Wumm“ beim Einschalten und ein sehr hohes Pfeifen (15.625 Hz). Junge Ohren hören es oft noch, ältere nicht mehr.'],
+      nl: ['Beeldbuistelevisie gaat aan', ['Stofzuiger start', 'Koelkast bromt', 'Radio tussen twee zenders'],
+           'Typisch: de "klik-woem" bij het aanzetten en een heel hoge fluittoon (15.625 Hz). Jonge oren horen die vaak nog, oudere niet meer.'] },
+    { id: 'tennis', zeit: '70', quelle: 'synth',
+      de: ['Das erste Tennis-Videospiel (1972)', ['Tischtennis-Roboter', 'Taschenrechner mit Tönen', 'Flipperautomat'],
+           'Zwei Striche, ein eckiger Ball und drei Pieptöne: Dieses Spiel von 1972 machte Videospiele bekannt.'],
+      nl: ['Het eerste tennis-videospel (1972)', ['Pingpongrobot', 'Rekenmachine met geluid', 'Flipperkast'],
+           'Twee streepjes, een vierkant balletje en drie piepjes: dit spel uit 1972 maakte videospellen bekend.'] },
+    { id: 'tasten', zeit: '80', quelle: 'synth',
+      de: ['Tastentelefon wählt eine Nummer', ['Spielzeug-Klavier', 'Kartenzahlung am Terminal', 'Fahrstuhlknöpfe'],
+           'Jede Taste ist ein Akkord aus zwei Tönen. In den 80ern lösten Tastentelefone die Wählscheibe ab.'],
+      nl: ['Druktoetstelefoon kiest een nummer', ['Speelgoedpiano', 'Pinbetaling bij de kassa', 'Liftknoppen'],
+           'Elke toets is een akkoord van twee tonen. In de jaren 80 vervingen druktoetstelefoons de draaischijf.'] },
+  ]; }
+
+  function tonStarten() {
+    const L = {
+      nl: { titel: 'Geluiden-tijdreis', wie: 'Wie speelt er mee?', naam: 'Speler', los: 'Start ▸', luister: 'Luister en raad: wat is dit?',
+            stufen: [['2 s', 3], ['5 s', 2], ['alles', 1]], pkt: 'pnt', wat: 'Wat hoor je?', wanneer: 'Wanneer was dit dagelijkse kost?',
+            zeiten: { 70: 'jaren 70', 80: 'jaren 80', 90: 'jaren 90', '00': 'jaren 00' }, erstHoeren: 'Tik eerst op ▶ 2 s.',
+            goed: p => `Goed! +${p}`, fout: 'Helaas fout', zeitGoed: 'Precies! +1', zeitBijna: 'Bijna! +½', zeitFout: 'Ander decennium',
+            nogmaals: '▶ Nog eens helemaal', verder: 'Volgende ▸', uitslag: 'Uitslag ▸', geluid: (i, n) => `Geluid ${i}/${n}`, dran: n => `${n} is aan de beurt`,
+            eind: 'Eindstand 🎉', opnieuw: '↺ Nog een keer', stil: '🔈 Geen geluid? Zet je telefoon niet op stil.',
+            fuss: 'Geluiden: zelf gemaakt (Web Audio) · modem: Wikimedia Commons (publiek domein)',
+            titels: ['Tijdreiziger ⏳', 'Museumsuppoost 🏛️', 'Oor van de eeuw 👂', 'Geluidsarcheoloog 🔎'] },
+      de: { titel: 'Geräusch-Zeitreise', wie: 'Wer spielt mit?', naam: 'Spieler', los: 'Start ▸', luister: 'Hör hin und rate: Was ist das?',
+            stufen: [['2 s', 3], ['5 s', 2], ['ganz', 1]], pkt: 'Pkt.', wat: 'Was hörst du?', wanneer: 'Wann war das Alltag?',
+            zeiten: { 70: '70er', 80: '80er', 90: '90er', '00': '2000er' }, erstHoeren: 'Tippe zuerst auf ▶ 2 s.',
+            goed: p => `Richtig! +${p}`, fout: 'Leider falsch', zeitGoed: 'Genau! +1', zeitBijna: 'Knapp! +½', zeitFout: 'Anderes Jahrzehnt',
+            nogmaals: '▶ Nochmal ganz', verder: 'Weiter ▸', uitslag: 'Auswertung ▸', geluid: (i, n) => `Geräusch ${i}/${n}`, dran: n => `${n} ist dran`,
+            eind: 'Endstand 🎉', opnieuw: '↺ Nochmal', stil: '🔈 Kein Ton? Stummschalter am Handy aus.',
+            fuss: 'Geräusche: selbst erzeugt (Web Audio) · Modem: Wikimedia Commons (gemeinfrei)',
+            titels: ['Zeitreisende/r ⏳', 'Museumswärter/in 🏛️', 'Ohr des Jahrhunderts 👂', 'Geräusch-Archäologe 🔎'] },
+    }[sprache];
+    const ZEITEN = ['70', '80', '90', '00'];
+    const box = $('v-ton');
+    zeigeAnsicht('v-ton');
+    $('t-modus').textContent = L.titel;
+    document.querySelector('footer').textContent = L.fuss;
+    const alle = tonTest();
+
+    // ---------- Klang-Motor (Web Audio)
+    let ctx = null, master = null, audioEl = null, stoppTimer = null, rauschen = null;
+    function ctxHolen() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function stopp() {
+      clearTimeout(stoppTimer);
+      if (master) { const m = master; try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } catch (e) {} setTimeout(() => { try { m.disconnect(); } catch (e) {} }, 300); master = null; }
+      if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+    }
+    function ton(d, typ, f, t, dauer, vol) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = typ; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+      g.gain.setValueAtTime(vol, t + Math.max(0.005, dauer - 0.006)); g.gain.linearRampToValueAtTime(0, t + dauer);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + dauer + 0.02);
+      return o;
+    }
+    function rauschBuffer() {
+      if (rauschen) return rauschen;
+      rauschen = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const a = rauschen.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+      return rauschen;
+    }
+    function rausch(d, t, dauer, vol, filter, f, q) {
+      const s = ctx.createBufferSource(); s.buffer = rauschBuffer(); s.loop = true;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.setValueAtTime(vol, t + dauer - 0.02); g.gain.linearRampToValueAtTime(0, t + dauer);
+      let kette = s;
+      if (filter) { const b = ctx.createBiquadFilter(); b.type = filter; b.frequency.value = f; b.Q.value = q || 1; s.connect(b); kette = b; }
+      kette.connect(g); g.connect(d); s.start(t); s.stop(t + dauer + 0.02);
+    }
+    const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+    const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], 0: [941, 1336] };
+    function waehlen(d, t, ziffern, an, aus) {
+      for (const z of ziffern) { const [a, b] = DTMF[z]; ton(d, 'sine', a, t, an, 0.12); ton(d, 'sine', b, t, an, 0.12); t += an + aus; }
+      return t;
+    }
+    const SYNTH = {
+      klingelton(d, t) {
+        // Gran Vals (Tárrega, 1902): E D F# G# C# B D E B A C# E A
+        const m = [[88, 1], [86, 1], [78, 2], [80, 2], [85, 1], [83, 1], [74, 2], [76, 2], [83, 1], [81, 1], [73, 2], [76, 2], [81, 4]];
+        const u = 0.13; let s = t;
+        for (let r = 0; r < 2; r++) { for (const [n, l] of m) { ton(d, 'square', NOTE(n), s, u * l * 0.88, 0.07); s += u * l; } s += 0.7; }
+        return s - t;
+      },
+      sms(d, t) {
+        const u = 0.075, morse = ['...', '--', '...']; let s = t;
+        for (let r = 0; r < 2; r++) {
+          for (const b of morse) { for (const z of b) { const l = z === '.' ? u : 3 * u; ton(d, 'square', 1760, s, l, 0.06); s += l + u; } s += 2 * u; }
+          s += 1.0;
+        }
+        return s - t;
+      },
+      tasten(d, t) {
+        ton(d, 'sine', 425, t, 1.3, 0.15);                         // Wählton
+        let s = waehlen(d, t + 1.5, '0301234567', 0.11, 0.09);
+        s += 0.5; ton(d, 'sine', 425, s, 1.0, 0.15); s += 4.0; ton(d, 'sine', 425, s, 1.0, 0.15);   // Freizeichen
+        return s + 1.0 - t;
+      },
+      fax(d, t) {
+        ton(d, 'sine', 1100, t, 0.5, 0.15); ton(d, 'sine', 1100, t + 3.5, 0.5, 0.15);   // CNG
+        ton(d, 'sine', 2100, t + 4.4, 2.6, 0.12);                                      // CED
+        const o = ton(d, 'sine', 1650, t + 7.2, 1.7, 0.1);                            // V.21 FSK
+        for (let i = 0, s = t + 7.2; s < t + 8.9; i++, s += 1 / 300) o.frequency.setValueAtTime(Math.random() < 0.5 ? 1650 : 1850, s);
+        rausch(d, t + 9.0, 1.8, 0.12, 'bandpass', 1800, 2);
+        ton(d, 'sawtooth', 1800, t + 9.0, 1.8, 0.03);
+        return 10.9;
+      },
+      modem(d, t) {
+        ton(d, 'sine', 425, t, 0.9, 0.12);
+        let s = waehlen(d, t + 1.0, '0201234', 0.07, 0.05);
+        ton(d, 'sine', 2100, s + 0.6, 2.2, 0.1);
+        s += 3.0;
+        for (let i = 0; i < 3; i++) { ton(d, 'square', 1200 + i * 400, s, 0.25, 0.04); s += 0.3; }
+        for (let i = 0; i < 6; i++) {
+          const o = ton(d, 'sawtooth', 900, s, 0.45, 0.04); o.frequency.linearRampToValueAtTime(3000, s + 0.45);
+          rausch(d, s, 0.45, 0.15, 'bandpass', 1500 + i * 300, 1.5); s += 0.5;
+        }
+        rausch(d, s, 2.0, 0.14, 'highpass', 800, 0.7);
+        return s + 2.0 - t;
+      },
+      testbild(d, t) { ton(d, 'sine', 1000, t, 7, 0.14); return 7; },
+      roehre(d, t) {
+        rausch(d, t, 0.04, 0.4, 'highpass', 2000);                                  // Klack
+        const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = 50; f.type = 'lowpass'; f.frequency.value = 400;
+        g.gain.setValueAtTime(0.0001, t + 0.1); g.gain.exponentialRampToValueAtTime(0.5, t + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+        o.connect(f); f.connect(g); g.connect(d); o.start(t + 0.1); o.stop(t + 1.5);            // Wumm (Entmagnetisierung)
+        ton(d, 'sine', 15625, t + 0.3, 6.7, 0.05);                                  // Zeilenfrequenz
+        rausch(d, t + 1.3, 5.7, 0.12, 'highpass', 900, 0.5);                       // Schneegestöber
+        return 7;
+      },
+      tennis(d, t) {
+        const p = s => ton(d, 'square', 459, s, 0.096, 0.1), w = s => ton(d, 'square', 226, s, 0.016, 0.12);
+        let s = t + 0.2;
+        for (let i = 0; i < 5; i++) { p(s); w(s + 0.55); s += 1.1; }
+        p(s); s += 0.8; ton(d, 'square', 490, s, 0.257, 0.1);
+        return s + 0.6 - t;
+      },
+    };
+
+    // Modem: echte Aufnahme von Wikimedia Commons (gemeinfrei), sonst Nachbau
+    const echt = {};
+    async function commonsHolen(item) {
+      try {
+        const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo|videoinfo&iiprop=url|extmetadata&viprop=derivatives&titles=File:' + encodeURIComponent(item.datei);
+        const j = await (await fetch(u)).json();
+        const seite = Object.values((j.query && j.query.pages) || {})[0] || {};
+        const info = (seite.imageinfo || [])[0] || {};
+        const lizenz = ((info.extmetadata || {}).LicenseShortName || {}).value || '';
+        if (!/public domain|cc0|cc[- ]by/i.test(lizenz) || /nc|nd/i.test(lizenz.replace(/cc[- ]by(-sa)?/i, ''))) return;
+        const abl = ((seite.videoinfo || [])[0] || {}).derivatives || [];
+        const mp3 = abl.find(x => /mp3|mpeg/i.test(x.type || x.shorttitle || ''));
+        const probe = document.createElement('audio');
+        const src = mp3 ? mp3.src : (probe.canPlayType('audio/ogg') ? info.url : null);
+        if (src) echt[item.id] = src;
+      } catch (e) {}
+    }
+    alle.filter(x => x.quelle === 'commons').forEach(commonsHolen);
+
+    function abspielen(item, maxSek) {
+      stopp();
+      if (echt[item.id]) {
+        if (!audioEl) audioEl = new Audio();
+        audioEl.src = echt[item.id]; audioEl.currentTime = 0;
+        audioEl.play().then(() => { if (maxSek) stoppTimer = setTimeout(stopp, maxSek * 1000); })
+          .catch(() => { delete echt[item.id]; abspielen(item, maxSek); });
+        return;
+      }
+      ctxHolen();
+      master = ctx.createGain();
+      const verst = ctx.createGain(); verst.gain.value = 3.5;          // Nachbauten sind leise erzeugt → lauter machen,
+      const komp = ctx.createDynamicsCompressor();                    // Kompressor verhindert Übersteuern
+      verst.connect(master); master.connect(komp); komp.connect(ctx.destination);
+      const t0 = ctx.currentTime + 0.05;
+      const dauer = SYNTH[item.id](verst, t0);
+      const ende = maxSek ? Math.min(maxSek, dauer) : dauer;
+      master.gain.setValueAtTime(1, t0 + ende - 0.06); master.gain.linearRampToValueAtTime(0, t0 + ende);
+      const m = master; stoppTimer = setTimeout(() => { try { m.disconnect(); } catch (e) {} if (master === m) master = null; }, (ende + 0.3) * 1000);
+    }
+
+    // ---------- Spielablauf
+    let spieler = [], runde = [], nr = 0, aktiv = 0;
+    let standEl = null;
+    function standZeichnen() {
+      if (!standEl) return;
+      standEl.innerHTML = '';
+      spieler.forEach((p, i) => { const d = el('div', i === aktiv ? 'dran' : ''); d.append(document.createTextNode(p.name), el('b', '', pktText(p.pkt))); standEl.append(d); });
+    }
+    function setup() {
+      stopp(); box.innerHTML = ''; standEl = null;
+      let gespeichert = [];
+      try { gespeichert = JSON.parse(localStorage.getItem('qb_slim_namen') || '[]'); } catch (e) {}
+      const k = el('div', 'karte'); k.append(el('h2', '', L.wie));
+      const namen = el('div', 'namen');
+      const inputs = [0, 1, 2, 3].map(i => { const inp = el('input'); inp.placeholder = `${L.naam} ${i + 1}`; inp.value = gespeichert[i] || ''; inp.maxLength = 14; namen.append(inp); return inp; });
+      k.append(namen, el('p', 'klein', L.stil)); box.append(k);
+      const a = el('div', 'aktionen eins'); const los = el('button', 'gross weiter', L.los); a.append(los); box.append(a);
+      los.onclick = () => {
+        ctxHolen();   // Ton freischalten (braucht einen Fingertipp)
+        const n = inputs.map(i => i.value.trim()).filter(Boolean);
+        spieler = (n.length ? n : [`${L.naam} 1`]).map(name => ({ name, pkt: 0 }));
+        try { localStorage.setItem('qb_slim_namen', JSON.stringify(inputs.map(i => i.value.trim()))); } catch (e) {}
+        runde = mischen(alle); nr = 0; aktiv = 0;
+        zeigen();
+      };
+    }
+    function zeigen() {
+      stopp();
+      const item = runde[nr], [richtig, falsch, fakt] = item[sprache];
+      aktiv = nr % spieler.length;
+      box.innerHTML = '';
+      standEl = el('div', 'stand'); box.append(standEl); standZeichnen();
+      const k = el('div', 'karte');
+      k.append(el('h2', '', `${L.geluid(nr + 1, runde.length)}${spieler.length > 1 ? ' · ' + L.dran(spieler[aktiv].name) : ''}`), el('p', 'klein', L.luister));
+      const leiter = el('div', 'leiter'); leiter.style.gridTemplateColumns = 'repeat(3, 1fr)';
+      let stufe = -1, wert = 0;
+      const stufenKnoepfe = L.stufen.map(([lab, p], i) => {
+        const b = el('button', 'stufe'); b.append(el('b', '', '▶ ' + lab), el('small', '', `${p} ${L.pkt}`));
+        b.disabled = i > 0;
+        b.onclick = () => {
+          if (i > stufe) { stufe = i; wert = p; }
+          stufenKnoepfe.forEach((x, j) => { x.classList.toggle('aktiv', j === i); x.classList.toggle('gehoert', j <= stufe); if (j === stufe + 1) x.disabled = false; });
+          abspielen(item, [2, 5, 0][i]);
+          optionen.querySelectorAll('button').forEach(x => { x.disabled = false; });
+        };
+        leiter.append(b); return b;
+      });
+      k.append(leiter); box.append(k);
+      const meld = el('div', 'meldung', L.erstHoeren); box.append(meld);
+      const frage = el('div', 'frage', L.wat); box.append(frage);
+      const optionen = el('div', 'knoepfe');
+      const opts = mischen([richtig, ...falsch]);
+      opts.forEach(o => {
+        const b = el('button', 'mitte', o); b.disabled = true;
+        b.onclick = () => {
+          stufenKnoepfe.forEach(x => { x.disabled = true; });
+          optionen.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === richtig) x.classList.add('richtig'); });
+          if (o === richtig) { spieler[aktiv].pkt += wert; meld.textContent = L.goed(wert); meld.className = 'meldung gut'; haptik('notificationOccurred', 'success'); }
+          else { b.classList.add('falsch'); meld.textContent = L.fout; meld.className = 'meldung schlecht'; haptik('notificationOccurred', 'error'); }
+          standZeichnen(); zeitFrage();
+        };
+        optionen.append(b);
+      });
+      box.append(optionen);
+      const zeitFrage = () => {
+        frage.textContent = L.wanneer;
+        const zr = el('div', 'knoepfe');
+        ZEITEN.forEach((z, zi) => {
+          const b = el('button', 'mitte', L.zeiten[z]);
+          b.onclick = () => {
+            zr.querySelectorAll('button').forEach((x, xi) => { x.disabled = true; if (ZEITEN[xi] === item.zeit) x.classList.add('richtig'); });
+            const abstand = Math.abs(zi - ZEITEN.indexOf(item.zeit));
+            const bonus = abstand === 0 ? 1 : abstand === 1 ? 0.5 : 0;
+            if (abstand) b.classList.add('falsch');
+            spieler[aktiv].pkt += bonus; standZeichnen();
+            meld.textContent += ' · ' + (abstand === 0 ? L.zeitGoed : abstand === 1 ? L.zeitBijna : L.zeitFout);
+            loesung();
+          };
+          zr.append(b);
+        });
+        optionen.after(zr);
+        optionen.style.display = 'none';
+      };
+      const loesung = () => {
+        const l = el('div', 'loesung');
+        l.append(el('div', 'titel', richtig), el('div', 'zeile', L.zeiten[item.zeit]), el('div', 'fakt', fakt));
+        const h = el('div', 'hoeren'); const nb = el('button', '', L.nogmaals); nb.onclick = () => abspielen(item, 0); h.append(nb); l.append(h);
+        box.append(l);
+        const letzte = nr + 1 >= runde.length;
+        const a = el('div', 'aktionen eins'); const w = el('button', 'gross weiter', letzte ? L.uitslag : L.verder);
+        w.onclick = () => { nr++; letzte ? ende() : zeigen(); };
+        a.append(w); box.append(a);
+        frage.textContent = '';
+      };
+    }
+    function ende() {
+      stopp(); standEl = null; box.innerHTML = '';
+      box.append(el('div', 'gross-titel', L.eind));
+      const rang = spieler.slice().sort((a, b) => b.pkt - a.pkt);
+      const liste = el('div', 'rangliste');
+      rang.forEach((p, n) => {
+        const d = el('div', 'platz' + (n === 0 ? ' erster' : ''));
+        const nm = el('div', 'name', p.name);
+        if (n === 0) nm.append(el('span', 'titel-klein', L.titels[Math.floor(Math.random() * L.titels.length)]));
+        d.append(el('div', 'nr', String(n + 1)), nm, el('div', 'pkt', `${pktText(p.pkt)} ${L.pkt}`));
+        liste.append(d);
+      });
+      box.append(liste);
+      const a = el('div', 'aktionen eins'); const b = el('button', 'gross weiter', L.opnieuw); b.onclick = setup; a.append(b); box.append(a);
+      haptik('notificationOccurred', 'success');
+    }
     setup();
   }
 
