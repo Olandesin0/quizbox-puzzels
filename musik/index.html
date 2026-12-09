@@ -79,6 +79,7 @@
   .knoepfe button.falsch { background: var(--terracotta); opacity: 1; box-shadow: none; }
   .knoepfe button.richtig small, .knoepfe button.falsch small { color: var(--text); }
   .knoepfe.eins { grid-template-columns: 1fr; }
+  .knoepfe button.weiter { background: var(--terracotta); box-shadow: none; }
   .knoepfe.drei { grid-template-columns: repeat(3, 1fr); }
   .loesung { background: var(--flaeche); border-radius: 16px; padding: 14px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
   .loesung .titel { font-size: 20px; font-weight: 700; color: var(--terracotta); }
@@ -102,6 +103,7 @@
   .platz .nr { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--grund); color: var(--leise); flex: none; }
   .platz.erster .nr { background: var(--oker); color: var(--grund); }
   .platz .name { flex: 1; font-size: 18px; font-weight: 600; }
+  .platz .titel-klein { display: block; font-size: 13px; font-weight: 400; color: var(--leise); margin-top: 2px; }
   .platz .pkt { font-size: 20px; font-weight: 700; color: var(--terracotta); font-variant-numeric: tabular-nums; }
   .gross-titel { font-size: 24px; font-weight: 700; text-align: center; margin: 8px 0 4px; }
   .sp-thema { font-size: 26px; font-weight: 700; text-align: center; color: var(--terracotta); margin: 4px 0 0; }
@@ -169,6 +171,7 @@
   </section>
 
   <section class="ansicht" id="v-spreek"></section>
+  <section class="ansicht" id="v-slim"></section>
 
   <footer>♪ <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a> · <span id="t-fuss"></span></footer>
 </main>
@@ -252,12 +255,13 @@
   let rolle = 's';
   const sm = start.match(/^s_(\d+)_([sj])$/) || (url.get('spreek') ? [null, url.get('spreek'), url.get('rolle') === 'j' ? 'j' : 's'] : null);
   if (sm) { modus = 'spreek'; ids = [sm[1]]; rolle = sm[2]; }
+  else if (/^k_/.test(start) || url.get('slim')) { modus = 'slim'; ids = [start.slice(2) || url.get('slim')]; }
   else if (/^c_/.test(start)) { modus = 'cover'; ids = start.slice(2).split('_'); }
   else if (/^[pd]_/.test(start)) ids = start.slice(2).split('_');
   else if (url.get('cover')) { modus = 'cover'; ids = url.get('cover').split(','); }
   else if (url.get('ids')) ids = url.get('ids').split(',');
   else if (url.get('id')) ids = [url.get('id')];
-  ids = [...new Set(ids.map(s => s.trim()).filter(s => /^\d+$/.test(s)))];
+  if (modus !== 'slim') ids = [...new Set(ids.map(s => s.trim()).filter(s => /^\d+$/.test(s)))];
   $('t-modus').textContent = modus === 'cover' ? T.modusCover : modus === 'spreek' ? (sprache === 'nl' ? 'Spreekbeurt' : 'Vortrag') : T.modusIntro;
 
   // ---------- Hilfen
@@ -737,16 +741,49 @@
   $('weiter').onclick = () => { anhalten(); pos++; if (pos < fragen.length) frageZeigen(); else endeZeigen(); };
 
   // ================= ENDE =================
+  // Titel am Ende: Zufall aus einem Pool je Spiel (Intro/Cover) und Platzierung
+  const TITEL = {
+    intro: {
+      nl: { top: ['Oorwurm-orakel 🎧', 'Wandelende jukebox 📻', 'Radio-encyclopedie 📡', 'Intro-sniper 🎯', 'Platenbaas 💿'],
+            mid: ['Meezinger 🎤', 'Refreinkenner 🎶', 'Air-guitar-held 🎸', 'Douchezanger 🚿'],
+            low: ['Doof voor één avond 🙉', 'Oren op vakantie 🏖️', 'Nieuw op de radio 📻', 'Danst liever dan raadt 💃'] },
+      de: { top: ['Ohrwurm-Orakel 🎧', 'Wandelnde Jukebox 📻', 'Radio-Lexikon 📡', 'Intro-Sniper 🎯', 'Plattenboss 💿'],
+            mid: ['Mitsänger/in 🎤', 'Refrain-Kenner/in 🎶', 'Luftgitarren-Held/in 🎸', 'Duschsänger/in 🚿'],
+            low: ['Heute auf Durchzug 🙉', 'Ohren im Urlaub 🏖️', 'Neu im Radio 📻', 'Tanzt lieber als zu raten 💃'] },
+    },
+    cover: {
+      nl: { top: ['Origineel-detective 🕵️', 'Muziekarcheoloog 🏺', 'Cover-kenner 🎭', 'Wandelende hitlijst 📜'],
+            mid: ['Half-detective 🔍', 'Twijfelaar met smaak 🎚️', 'Versie-verzamelaar 💿', 'Remix-liefhebber 🔀'],
+            low: ['Alles klinkt als een cover 🤷', 'Tijdreiziger zonder kaart 🧭', 'Oor voor nu 🎧', 'Fan van de nieuwste versie 🆕'] },
+      de: { top: ['Original-Detektiv/in 🕵️', 'Musik-Archäologe/-in 🏺', 'Cover-Kenner/in 🎭', 'Wandelnde Hitparade 📜'],
+            mid: ['Halb-Detektiv/in 🔍', 'Zweifler/in mit Geschmack 🎚️', 'Versionen-Sammler/in 💿', 'Remix-Fan 🔀'],
+            low: ['Klingt alles wie ein Cover 🤷', 'Zeitreise ohne Karte 🧭', 'Ohr fürs Jetzt 🎧', 'Fan der neuesten Version 🆕'] },
+    },
+  };
+  function titelFuer(sp, platz, rang) {
+    const pool = (TITEL[modus] || TITEL.intro)[sprache];
+    let stufe;
+    if (rang.length === 1) {
+      const max = (modus === 'cover' ? 2 : 3) * fragen.length || 1;
+      const anteil = sp.punkte / max;
+      stufe = anteil >= 0.6 ? 'top' : anteil >= 0.3 ? 'mid' : 'low';
+    } else stufe = platz === 1 && sp.punkte > 0 ? 'top' : sp.punkte === rang[rang.length - 1].punkte ? 'low' : 'mid';
+    const liste = pool[stufe];
+    return liste[Math.floor(Math.random() * liste.length)];
+  }
   function endeZeigen() {
     f = null;
     $('zaehler').textContent = '';
     $('t-ende').textContent = T.ende;
     const box = $('rangliste'); box.innerHTML = '';
     let platz = 0, vorher = null;
-    spieler.slice().sort((a, b) => b.punkte - a.punkte).forEach((sp, i) => {
+    const rang = spieler.slice().sort((a, b) => b.punkte - a.punkte);
+    rang.forEach((sp, i) => {
       if (sp.punkte !== vorher) { platz = i + 1; vorher = sp.punkte; }
       const d = el('div', 'platz' + (platz === 1 ? ' erster' : ''));
-      d.append(el('div', 'nr', String(platz)), el('div', 'name', sp.name), el('div', 'pkt', pktText(sp.punkte)));
+      const nm = el('div', 'name', sp.name);
+      nm.append(el('span', 'titel-klein', titelFuer(sp, platz, rang)));
+      d.append(el('div', 'nr', String(platz)), nm, el('div', 'pkt', pktText(sp.punkte)));
       box.append(d);
     });
     $('nochmal').textContent = T.neu;
@@ -755,10 +792,396 @@
   }
   $('nochmal').onclick = () => { fragen = mischen(fragen); spieler.forEach(s => { s.punkte = 0; }); pos = 0; zeigeAnsicht('v-spiel'); frageZeigen(); };
 
+  if (modus === 'slim') { slimStarten(); return; }
   if (modus === 'spreek') { spreekStarten(); return; }
   startZeichnen();
   zeigeAnsicht('v-start');
   datenLaden();
+
+  // ================= SLIMME KOPPEN · KLUGE KÖPFE =================
+  // Testaflevering (später per Webhook aus der Tabelle). Wörter: Varianten mit |
+  function slimTest() { return {
+    nl: {
+      q369: [
+        ['Hoeveel poten heeft een spin?', '8'], ['Welke kleur heeft het vruchtvlees van een kiwi?', 'Groen'], ['In welke stad staat het Atomium?', 'Brussel'],
+        ['Welk dier staat in het wapen van Berlijn?', 'Een beer'], ['Wat is de hoofdstad van Canada?', 'Ottawa'], ['Hoeveel spelers van een volleybalteam staan er in het veld?', '6'],
+        ['Hoeveel minuten duurt een voetbalwedstrijd zonder blessuretijd?', '90'], ['Welk gas geven planten af bij fotosynthese?', 'Zuurstof'], ['Wat is de hoogste berg van Afrika?', 'Kilimanjaro'],
+      ],
+      open: { thema: 'Vertel over de Eiffeltoren', woorden: ['Parijs', 'Wereldtentoonstelling|1889', 'Gustave Eiffel|Eiffel', 'IJzer|smeedijzer'] },
+      puzzel: { groepen: [['Planeten', 'Venus', 'Saturnus', 'Mercurius', 'Mars'], ['Schaakstukken', 'Koning', 'Toren', 'Loper', 'Paard'], ['Dansen', 'Wals', 'Tango', 'Samba', 'Polka']] },
+      galerij: { thema: 'Bruggen', fotos: [['Golden Gate Bridge', 'Golden Gate Bridge'], ['Tower Bridge', 'Tower Bridge'], ['Erasmusbrücke', 'Erasmusbrug'], ['Ponte Vecchio', 'Ponte Vecchio'], ['Öresundbrücke', 'Sontbrug|Øresundbrug']] },
+      collectief: { thema: 'De Olympische Spelen', woorden: ['Ringen', 'Fakkel|olympisch vuur', 'Om de vier jaar|vier jaar', 'Medaille|goud', 'Griekenland|Athene|Olympia'] },
+      finale: [
+        { thema: 'Nederland', woorden: ['Tulpen', 'Molens|windmolens', 'Amsterdam', 'Kaas', 'Fiets'] },
+        { thema: 'Italië', woorden: ['Pizza', 'Rome', 'Pasta', 'Colosseum', 'Venetië'] },
+        { thema: 'De winter', woorden: ['Sneeuw', 'Slee', 'Kerst|kerstmis', 'Handschoenen|wanten', 'Schaatsen'] },
+      ],
+    },
+    de: {
+      q369: [
+        ['Wie viele Beine hat eine Spinne?', '8'], ['Welche Farbe hat das Fruchtfleisch einer Kiwi?', 'Grün'], ['In welcher Stadt steht das Atomium?', 'Brüssel'],
+        ['Welches Tier ist das Wappentier von Berlin?', 'Der Bär'], ['Wie heißt die Hauptstadt von Kanada?', 'Ottawa'], ['Wie viele Spieler einer Volleyballmannschaft stehen auf dem Feld?', '6'],
+        ['Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?', '90'], ['Welches Gas geben Pflanzen bei der Photosynthese ab?', 'Sauerstoff'], ['Wie heißt der höchste Berg Afrikas?', 'Kilimandscharo'],
+      ],
+      open: { thema: 'Erzähle über den Eiffelturm', woorden: ['Paris', 'Weltausstellung|1889', 'Gustave Eiffel|Eiffel', 'Eisen|Schmiedeeisen'] },
+      puzzel: { groepen: [['Planeten', 'Venus', 'Saturn', 'Merkur', 'Mars'], ['Schachfiguren', 'König', 'Turm', 'Läufer', 'Springer'], ['Tänze', 'Walzer', 'Tango', 'Samba', 'Polka']] },
+      galerij: { thema: 'Brücken', fotos: [['Golden Gate Bridge', 'Golden Gate Bridge'], ['Tower Bridge', 'Tower Bridge'], ['Erasmusbrücke', 'Erasmusbrücke'], ['Ponte Vecchio', 'Ponte Vecchio'], ['Öresundbrücke', 'Öresundbrücke']] },
+      collectief: { thema: 'Die Olympischen Spiele', woorden: ['Ringe', 'Fackel|olympisches Feuer', 'Alle vier Jahre|vier Jahre', 'Medaille|Gold', 'Griechenland|Athen|Olympia'] },
+      finale: [
+        { thema: 'Die Niederlande', woorden: ['Tulpen', 'Windmühlen|Mühlen', 'Amsterdam', 'Käse', 'Fahrrad'] },
+        { thema: 'Italien', woorden: ['Pizza', 'Rom', 'Pasta|Nudeln', 'Kolosseum', 'Venedig'] },
+        { thema: 'Der Winter', woorden: ['Schnee', 'Schlitten', 'Weihnachten', 'Handschuhe', 'Schlittschuh|Eislaufen'] },
+      ],
+    },
+  }; }
+
+  function slimStarten() {
+    const L = {
+      nl: { titel: 'Slimme Koppen', wie: 'Wie speelt er mee?', lengte: 'Hoe lang?', snel: '⚡ Snel', normaal: '🙂 Normaal', avond: '🏆 Avondvullend',
+            hSnel: '3-6-9 + 1 ronde + finale · ± 8 min', hNormaal: '3-6-9 + 2 rondes + finale · ± 12 min', hAvond: 'alle rondes + finale · ± 20 min',
+            los: 'Start ▸', naam: 'Speler', r369: '3-6-9', open: 'Open deur', puzzel: 'Puzzel', galerij: 'Galerij', collectief: 'Collectief geheugen', finale: 'Finale',
+            u369: 'Om de beurt een vraag. Elke 3e vraag (⭐) is 10 seconden waard. Fout? Dan mag de volgende.',
+            uOpen: 'Noem zoveel mogelijk kernbegrippen. Elk begrip: +20 s. Je klok loopt!', uPuzzel: 'Welke 3 verbanden zie je? Elk verband: +30 s. Je klok loopt!',
+            uGalerij: 'Wat zie je op de foto? Elke goede: +10 s. Je klok loopt!', uCollectief: 'Noem de 5 begrippen. Hoe later, hoe meer: 10–20–30–40–50 s. Je klok loopt!',
+            uFinale: 'Elk begrip dat je noemt kost je tegenstander 20 s. Je eigen klok loopt. Wie op 0 staat, verliest!',
+            toon: '👁 Antwoord tonen', goed: '✓ Goed', fout: '✗ Fout', start: '▶ Klok start', pas: '⏭ Pas / stop', verder: 'Verder ▸', aanDeBeurt: n => `${n} is aan de beurt`,
+            tikUitleg: 'Tik een begrip aan zodra het genoemd wordt.', gemist: 'Niet genoemd', vraag: (i, n) => `Vraag ${i}/${n}`, laden: 'Foto laden …',
+            eind: 'Eindstand', winnaar: n => `🏆 ${n} is de slimste!`, opnieuw: '↺ Nieuwe ronde', geenFoto: 'Foto niet beschikbaar', sec: 's' },
+      de: { titel: 'Kluge Köpfe', wie: 'Wer spielt mit?', lengte: 'Wie lange?', snel: '⚡ Schnell', normaal: '🙂 Normal', avond: '🏆 Abendfüllend',
+            hSnel: '3-6-9 + 1 Runde + Finale · ± 8 Min.', hNormaal: '3-6-9 + 2 Runden + Finale · ± 12 Min.', hAvond: 'alle Runden + Finale · ± 20 Min.',
+            los: 'Start ▸', naam: 'Spieler', r369: '3-6-9', open: 'Offene Tür', puzzel: 'Puzzle', galerij: 'Galerie', collectief: 'Kollektives Gedächtnis', finale: 'Finale',
+            u369: 'Reihum eine Frage. Jede 3. Frage (⭐) bringt 10 Sekunden. Falsch? Dann darf der Nächste.',
+            uOpen: 'Nenne möglichst viele Kernbegriffe. Jeder Begriff: +20 s. Deine Uhr läuft!', uPuzzel: 'Welche 3 Verbindungen siehst du? Jede: +30 s. Deine Uhr läuft!',
+            uGalerij: 'Was siehst du auf dem Foto? Jedes richtige: +10 s. Deine Uhr läuft!', uCollectief: 'Nenne die 5 Begriffe. Je später, desto mehr: 10–20–30–40–50 s. Deine Uhr läuft!',
+            uFinale: 'Jeder Begriff, den du nennst, kostet deinen Gegner 20 s. Deine eigene Uhr läuft. Wer auf 0 ist, verliert!',
+            toon: '👁 Antwort zeigen', goed: '✓ Richtig', fout: '✗ Falsch', start: '▶ Uhr starten', pas: '⏭ Passen / Stopp', verder: 'Weiter ▸', aanDeBeurt: n => `${n} ist dran`,
+            tikUitleg: 'Tippe einen Begriff an, sobald er genannt wird.', gemist: 'Nicht genannt', vraag: (i, n) => `Frage ${i}/${n}`, laden: 'Foto wird geladen …',
+            eind: 'Endstand', winnaar: n => `🏆 ${n} ist der klügste Kopf!`, opnieuw: '↺ Neue Runde', geenFoto: 'Foto nicht verfügbar', sec: 's' },
+    }[sprache];
+    const D = slimTest()[sprache];
+    const box = $('v-slim');
+    zeigeAnsicht('v-slim');
+    $('t-modus').textContent = L.titel;
+    document.querySelector('footer').textContent = sprache === 'nl' ? "Foto's: Wikimedia Commons (vrije licenties)" : 'Fotos: Wikimedia Commons (freie Lizenzen)';
+    const wvar = w => w.split('|');
+    const mischen2 = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let spieler = [], rondes = [], rNr = 0, aktiv = 0, uhr = null, finalisten = [];
+
+    // ---------- Uhr: zieht dem aktiven Spieler jede Sekunde 1 s ab
+    function uhrStart(beiNull) {
+      uhrStopp();
+      uhr = setInterval(() => {
+        const p = spieler[aktiv];
+        p.sek = Math.max(0, p.sek - 1);
+        standZeichnen();
+        if (p.sek <= 5 && p.sek > 0) haptik('impactOccurred', 'light');
+        if (p.sek === 0) { uhrStopp(); haptik('notificationOccurred', 'error'); beiNull(); }
+      }, 1000);
+    }
+    function uhrStopp() { if (uhr) clearInterval(uhr); uhr = null; }
+
+    // ---------- Gemeinsame Bausteine
+    let standEl = null;
+    function standZeichnen() {
+      if (!standEl) return;
+      standEl.innerHTML = '';
+      const zeigen = rondes[rNr] === 'finale' ? finalisten : spieler.map((_, i) => i);
+      for (const i of zeigen) {
+        const d = el('div', i === aktiv ? 'dran' : '');
+        d.append(document.createTextNode(spieler[i].name), el('b', '', `${spieler[i].sek}`));
+        standEl.append(d);
+      }
+    }
+    function kopf(titel, uitleg) {
+      box.innerHTML = '';
+      standEl = el('div', 'stand'); box.append(standEl); standZeichnen();
+      const k = el('div', 'karte'); k.append(el('h2', '', titel)); if (uitleg) k.append(el('p', 'klein', uitleg));
+      box.append(k);
+      return k;
+    }
+    function knopfReihe(knoepfe, klasse = 'knoepfe') {
+      const r = el('div', klasse);
+      for (const [text, cls, fn] of knoepfe) { const b = el('button', `mitte ${cls || ''}`, text); b.onclick = fn; r.append(b); }
+      box.append(r);
+      return r;
+    }
+    const rundenName = r => ({ '369': L.r369, open: L.open, puzzel: L.puzzel, galerij: L.galerij, collectief: L.collectief, finale: L.finale }[r]);
+    const wenigste = kandidaten => kandidaten.slice().sort((a, b) => spieler[a].sek - spieler[b].sek)[0];
+
+    // ---------- Start: Namen + Länge
+    function setup() {
+      box.innerHTML = '';
+      let gespeichert = [];
+      try { gespeichert = JSON.parse(localStorage.getItem('qb_slim_namen') || '[]'); } catch (e) {}
+      const k1 = el('div', 'karte'); k1.append(el('h2', '', L.wie));
+      const namen = el('div', 'namen');
+      const inputs = [0, 1, 2, 3].map(i => { const inp = el('input'); inp.placeholder = `${L.naam} ${i + 1}`; inp.value = gespeichert[i] || ''; inp.maxLength = 14; namen.append(inp); return inp; });
+      k1.append(namen); box.append(k1);
+      const k2 = el('div', 'karte'); k2.append(el('h2', '', L.lengte));
+      const reihe = el('div', 'wahlreihe drei'); const hinweis = el('p', 'klein', L.hSnel);
+      let laenge = 'snel';
+      for (const [w, t, h] of [['snel', L.snel, L.hSnel], ['normaal', L.normaal, L.hNormaal], ['avond', L.avond, L.hAvond]]) {
+        const b = el('button', w === laenge ? 'an' : '', t);
+        b.onclick = () => { laenge = w; reihe.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); hinweis.textContent = h; };
+        reihe.append(b);
+      }
+      k2.append(reihe, hinweis); box.append(k2);
+      const los = el('button', 'gross weiter', L.los);
+      los.onclick = () => {
+        const n = inputs.map(i => i.value.trim()).filter(Boolean);
+        spieler = (n.length ? n : [`${L.naam} 1`]).map(name => ({ name, sek: 60 }));
+        try { localStorage.setItem('qb_slim_namen', JSON.stringify(inputs.map(i => i.value.trim()))); } catch (e) {}
+        const extra = mischen2(['open', 'puzzel', 'galerij', 'collectief']).slice(0, laenge === 'snel' ? 1 : laenge === 'normaal' ? 2 : 4);
+        rondes = ['369', ...extra, ...(spieler.length > 1 ? ['finale'] : [])];
+        q369Anzahl = laenge === 'snel' ? 6 : 9;
+        rNr = 0; naechsteRunde(true);
+      };
+      const a = el('div', 'aktionen eins'); a.append(los); box.append(a);
+    }
+
+    function naechsteRunde(erste) {
+      uhrStopp();
+      if (!erste) rNr++;
+      if (rNr >= rondes.length) return ende();
+      const r = rondes[rNr];
+      if (r === '369') return runde369();
+      if (r === 'galerij') return galerij();
+      if (r === 'finale') return finale();
+      const d = D[r];
+      const items = r === 'puzzel' ? d.groepen.map(g => g[0]) : d.woorden;
+      begriffeRunde({ titel: `${rundenName(r)}${r === 'puzzel' ? '' : ` · ${d.thema}`}`, uitleg: { open: L.uOpen, puzzel: L.uPuzzel, collectief: L.uCollectief }[r],
+        items, wert: n => (r === 'open' ? 20 : r === 'puzzel' ? 30 : 10 * (n + 1)), puzzel: r === 'puzzel' ? d.groepen : null });
+    }
+
+    // ---------- 3-6-9
+    let q369Anzahl = 6;
+    function runde369() {
+      let i = 0, versucht = new Set();
+      aktiv = 0;
+      const fragen = D.q369.slice(0, q369Anzahl);
+      const zeigen = () => {
+        const [f, a] = fragen[i];
+        const stern = (i + 1) % 3 === 0;
+        const k = kopf(`${L.r369} · ${L.vraag(i + 1, fragen.length)}${stern ? ' ⭐ +10 s' : ''}`, i === 0 ? L.u369 : L.aanDeBeurt(spieler[aktiv].name));
+        k.append(el('div', 'frage', f));
+        const antwort = el('div', 'loesung'); antwort.style.display = 'none'; antwort.append(el('div', 'titel', a)); box.append(antwort);
+        const r = knopfReihe([[L.toon, 'leise-knopf', () => { antwort.style.display = ''; r.remove(); bewerten(); }]], 'knoepfe eins');
+        const bewerten = () => knopfReihe([
+          [L.goed, 'gruen', () => { if (stern) spieler[aktiv].sek += 10; haptik('notificationOccurred', 'success'); weiter(true); }],
+          [L.fout, 'rot', () => { haptik('notificationOccurred', 'error'); weiter(false); }],
+        ]);
+      };
+      const weiter = (richtig) => {
+        if (!richtig) {
+          versucht.add(aktiv);
+          if (versucht.size < spieler.length) { aktiv = (aktiv + 1) % spieler.length; return zeigen(); }   // nächster darf dieselbe Frage
+        }
+        versucht = new Set(); i++;
+        if (!richtig) aktiv = (aktiv + 1) % spieler.length;
+        if (i >= fragen.length) return naechsteRunde();
+        zeigen();
+      };
+      zeigen();
+    }
+
+    // ---------- Begriffe-Runde (Offene Tür, Puzzle, Kollektives Gedächtnis): eigene Uhr läuft, Begriffe antippen
+    function begriffeRunde({ titel, uitleg, items, wert, puzzel }) {
+      const gefunden = new Map(); // index -> Spieler
+      const schonDran = new Set();
+      let vorbei = false;
+      aktiv = wenigste(spieler.map((_, i) => i));
+      let laeuft = false;
+      const zug = () => {
+        const k = kopf(titel, `${uitleg} · ${L.aanDeBeurt(spieler[aktiv].name)}`);
+        if (puzzel) {
+          const woerter = mischen2(puzzel.flatMap((g, gi) => g.slice(1).map(w => [w, gi])));
+          const raster = el('div', 'wahlreihe vier');
+          for (const [w, gi] of woerter) { const b = el('button', gefunden.has(gi) ? 'an' : '', w); b.disabled = true; raster.append(b); }
+          k.append(raster);
+        }
+        const chips = el('div', 'knoepfe');
+        items.forEach((it, idx) => {
+          const [haupt, ...neben] = wvar(it);
+          const b = el('button', gefunden.has(idx) ? 'richtig' : '');
+          b.append(document.createTextNode(haupt)); if (neben.length) b.append(el('small', '', neben.join(' · ')));
+          b.onclick = () => {
+            if (!laeuft || gefunden.has(idx)) return;
+            const w = wert(gefunden.size);
+            gefunden.set(idx, aktiv); spieler[aktiv].sek += w;
+            haptik('notificationOccurred', 'success');
+            if (gefunden.size === items.length) { laeuft = false; uhrStopp(); return abschluss(); }
+            zug();
+          };
+          chips.append(b);
+        });
+        box.append(el('p', 'klein', L.tikUitleg), chips);
+        knopfReihe(laeuft ? [[L.pas, 'leise-knopf', passen]] : [[L.start, 'weiter', () => { laeuft = true; uhrStart(passen); zug(); }]], 'knoepfe eins');
+      };
+      const passen = () => {
+        if (vorbei) return;
+        laeuft = false; uhrStopp(); schonDran.add(aktiv);
+        const rest = spieler.map((_, i) => i).filter(i => !schonDran.has(i));
+        if (!rest.length || gefunden.size === items.length) return abschluss();
+        aktiv = wenigste(rest); zug();
+      };
+      const abschluss = () => {
+        if (vorbei) return; vorbei = true; uhrStopp();
+        const k = kopf(titel, '');
+        const liste = el('div', 'knoepfe');
+        items.forEach((it, idx) => { const b = el('button', gefunden.has(idx) ? 'richtig' : 'falsch', wvar(it)[0]); b.append(el('small', '', gefunden.has(idx) ? spieler[gefunden.get(idx)].name : L.gemist)); liste.append(b); });
+        if (puzzel) puzzel.forEach(g => k.append(el('div', 'klein', `${g[0]}: ${g.slice(1).join(', ')}`)));
+        box.append(liste);
+        knopfReihe([[L.verder, 'weiter', () => naechsteRunde()]], 'knoepfe eins');
+      };
+      zug();
+    }
+
+    // ---------- Galerie: Fotos von Wikipedia (freie Lizenzen), richtig = +10 s
+    async function fotosLaden() {
+      const titel = D.galerij.fotos.map(f => f[0]);
+      const api = 'https://de.wikipedia.org/w/api.php?format=json&origin=*&action=query&redirects=1';
+      const r1 = await (await fetch(`${api}&prop=pageimages&piprop=name&titles=${encodeURIComponent(titel.join('|'))}`)).json();
+      const norm = s => String(s || '').replace(/_/g, ' ').toLowerCase();
+      const um = {}; for (const r of [...(r1.query.normalized || []), ...(r1.query.redirects || [])]) um[norm(r.from)] = norm(r.to);
+      const seiten = Object.values(r1.query.pages || {});
+      const dateien = titel.map(t => { let n = norm(t); n = um[n] || n; const p = seiten.find(s => norm(s.title) === n); return p && p.pageimage; });
+      const vorhanden = dateien.filter(Boolean);
+      const r2 = await (await fetch(`${api}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&titles=${encodeURIComponent(vorhanden.map(d => 'File:' + d).join('|'))}`)).json();
+      const infos = Object.values(r2.query.pages || {});
+      const text = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      return D.galerij.fotos.map((f, i) => {
+        const d = dateien[i]; if (!d) return { ...f, url: null };
+        const p = infos.find(x => norm(x.title).replace(/^(file|datei):/, '') === norm(d));
+        const ii = p && p.imageinfo && p.imageinfo[0]; if (!ii) return { url: null };
+        const m = ii.extmetadata || {}; const liz = text(m.LicenseShortName && m.LicenseShortName.value);
+        const frei = /\b(CC BY|CC-BY|CC0|Public domain|PD|Gemeinfrei)/i.test(liz) && !/\b(NC|ND)\b/.test(liz);
+        return frei ? { url: ii.thumburl || ii.url, credit: `${text(m.Artist && m.Artist.value).slice(0, 60) || 'Wikimedia Commons'} · ${liz}` } : { url: null };
+      }).map((x, i) => ({ ...x, antwort: D.galerij.fotos[i][1] }));
+    }
+    async function galerij() {
+      const titel = `${L.galerij} · ${D.galerij.thema}`;
+      kopf(titel, L.laden);
+      let fotos = [];
+      try { fotos = (await fotosLaden()).filter(f => f.url); } catch (e) { fotos = []; }
+      if (!fotos.length) { kopf(titel, L.geenFoto); return knopfReihe([[L.verder, 'weiter', () => naechsteRunde()]], 'knoepfe eins'); }
+      const ergebnis = fotos.map(() => null);
+      const schonDran = new Set();
+      aktiv = wenigste(spieler.map((_, i) => i));
+      let laeuft = false, pos = 0;
+      const offen = () => fotos.map((_, i) => i).filter(i => ergebnis[i] === null);
+      let warteschlange = offen();
+      const zeigen = () => {
+        const k = kopf(titel, `${L.uGalerij} · ${L.aanDeBeurt(spieler[aktiv].name)}`);
+        const f = fotos[warteschlange[pos]];
+        const img = el('img'); img.src = f.url; img.style.cssText = 'width:100%;max-height:42vh;object-fit:contain;border-radius:12px;background:#1c1d20';
+        k.append(img, el('p', 'klein', f.credit));
+        const antwort = el('div', 'loesung'); antwort.append(el('div', 'titel', wvar(f.antwort)[0])); antwort.style.display = laeuft ? '' : 'none'; box.append(antwort);
+        if (!laeuft) return knopfReihe([[L.start, 'weiter', () => { laeuft = true; uhrStart(passen); zeigen(); }]], 'knoepfe eins');
+        knopfReihe([[L.goed, 'gruen', () => antwort_(true)], [L.fout, 'rot', () => antwort_(false)]]);
+        knopfReihe([[L.pas, 'leise-knopf', passen]], 'knoepfe eins');
+      };
+      const antwort_ = ok => {
+        const idx = warteschlange[pos];
+        if (ok) { ergebnis[idx] = aktiv; spieler[aktiv].sek += 10; haptik('notificationOccurred', 'success'); }
+        pos++;
+        if (!offen().length) { laeuft = false; uhrStopp(); return abschluss(); }
+        if (pos >= warteschlange.length) return passen();
+        zeigen();
+      };
+      const passen = () => {
+        if (vorbei) return;
+        laeuft = false; uhrStopp(); schonDran.add(aktiv);
+        const rest = spieler.map((_, i) => i).filter(i => !schonDran.has(i));
+        if (!rest.length || !offen().length) return abschluss();
+        aktiv = wenigste(rest); warteschlange = offen(); pos = 0; zeigen();
+      };
+      let vorbei = false;
+      const abschluss = () => {
+        if (vorbei) return; vorbei = true; uhrStopp();
+        kopf(titel, '');
+        const liste = el('div', 'knoepfe');
+        fotos.forEach((f, i) => { const b = el('button', ergebnis[i] !== null ? 'richtig' : 'falsch', wvar(f.antwort)[0]); b.append(el('small', '', ergebnis[i] !== null ? spieler[ergebnis[i]].name : L.gemist)); liste.append(b); });
+        box.append(liste);
+        knopfReihe([[L.verder, 'weiter', () => naechsteRunde()]], 'knoepfe eins');
+      };
+      zeigen();
+    }
+
+    // ---------- Finale: die zwei mit den meisten Sekunden, Start mit je 30 s; Begriff = Gegner −20 s
+    function finale() {
+      finalisten = spieler.map((_, i) => i).sort((a, b) => spieler[b].sek - spieler[a].sek).slice(0, 2);
+      const vorher = finalisten.map(i => spieler[i].sek);
+      finalisten.forEach(i => { spieler[i].sekVorher = spieler[i].sek; spieler[i].sek = 30; });
+      let t = 0, spielVorbei = false;
+      const neuesThema = () => {
+        if (t >= D.finale.length) return fertig(null);
+        const thema = D.finale[t];
+        const gefunden = new Set(), schonDran = new Set();
+        aktiv = wenigste(finalisten);
+        let laeuft = false, erledigt = false;
+        const gegner = () => finalisten.find(i => i !== aktiv);
+        const zug = () => {
+          kopf(`${L.finale} · ${thema.thema}`, `${L.uFinale} · ${L.aanDeBeurt(spieler[aktiv].name)}`);
+          const chips = el('div', 'knoepfe');
+          thema.woorden.forEach((w, idx) => {
+            const [haupt, ...neben] = wvar(w);
+            const b = el('button', gefunden.has(idx) ? 'richtig' : ''); b.append(document.createTextNode(haupt)); if (neben.length) b.append(el('small', '', neben.join(' · ')));
+            b.onclick = () => {
+              if (!laeuft || gefunden.has(idx)) return;
+              gefunden.add(idx); const g = gegner(); spieler[g].sek = Math.max(0, spieler[g].sek - 20);
+              haptik('notificationOccurred', 'success');
+              if (spieler[g].sek === 0) return fertig(aktiv);
+              if (gefunden.size === thema.woorden.length) { laeuft = false; uhrStopp(); erledigt = true; t++; return neuesThema(); }
+              zug();
+            };
+            chips.append(b);
+          });
+          box.append(el('p', 'klein', L.tikUitleg), chips);
+          knopfReihe(laeuft ? [[L.pas, 'leise-knopf', passen]] : [[L.start, 'weiter', () => { laeuft = true; uhrStart(() => fertig(gegner())); zug(); }]], 'knoepfe eins');
+        };
+        const passen = () => {
+          if (erledigt || spielVorbei) return;
+          laeuft = false; uhrStopp(); schonDran.add(aktiv);
+          const rest = finalisten.filter(i => !schonDran.has(i));
+          if (!rest.length) { erledigt = true; t++; return neuesThema(); }
+          aktiv = rest[0]; zug();
+        };
+        zug();
+      };
+      const fertig = sieger => {
+        if (spielVorbei) return; spielVorbei = true;
+        uhrStopp();
+        if (sieger === null) sieger = finalisten.slice().sort((a, b) => spieler[b].sek - spieler[a].sek)[0];
+        spieler.forEach(p => { p.finale = false; });
+        spieler[sieger].finale = true;
+        ende(sieger);
+      };
+      neuesThema();
+    }
+
+    // ---------- Ende
+    function ende(sieger) {
+      uhrStopp(); standEl = null;
+      box.innerHTML = '';
+      const rang = spieler.map((p, i) => ({ ...p, i, wert: p.sekVorher !== undefined ? p.sekVorher : p.sek }))
+        .sort((a, b) => (b.i === sieger) - (a.i === sieger) || b.wert - a.wert);
+      const titelPool = sprache === 'nl' ? ['Slimste van de avond 🧠', 'Breinbaas 👑', 'Kennisbom 💣', 'Wandelend woordenboek 📖'] : ['Klügster Kopf des Abends 🧠', 'Hirnchef/in 👑', 'Wissensbombe 💣', 'Wandelndes Wörterbuch 📖'];
+      box.append(el('div', 'gross-titel', sieger !== undefined ? L.winnaar(spieler[sieger].name) : L.eind));
+      const liste = el('div', 'rangliste');
+      rang.forEach((p, n) => {
+        const d = el('div', 'platz' + (n === 0 ? ' erster' : ''));
+        const nm = el('div', 'name', p.name);
+        if (n === 0) nm.append(el('span', 'titel-klein', titelPool[Math.floor(Math.random() * titelPool.length)]));
+        d.append(el('div', 'nr', String(n + 1)), nm, el('div', 'pkt', `${p.wert} ${L.sec}`));
+        liste.append(d);
+      });
+      box.append(liste);
+      knopfReihe([[L.opnieuw, 'weiter', () => { spieler.forEach(p => { delete p.sekVorher; }); setup(); }]], 'knoepfe eins');
+      haptik('notificationOccurred', 'success');
+    }
+
+    setup();
+  }
 
   // ================= SPREEKBEURT =================
   function spreekStarten() {
