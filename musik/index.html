@@ -1199,9 +1199,9 @@
       nl: ['Sms ontvangen', ['Pieper / semafoon', 'Magnetron is klaar', 'Scanner bij de kassa'],
            'Dit is morse: ··· −− ··· betekent "SMS". In de jaren 00 hoorde je dit geluid overal.'] },
     { id: 'modem', zeit: '90', quelle: 'commons', datei: 'Dial_up_modem_noises.ogg',
-      de: ['Einwahl ins Internet mit dem Modem', ['Faxgerät sendet', 'Kassette mit Bandsalat', 'Kurzwellenradio sucht einen Sender'],
+      de: ['Einwahl ins Internet mit dem Modem', ['Faxgerät sendet', 'Kassette mit Bandsalat', 'CB-Funkgerät rauscht'],
            'So klang das Internet bis etwa 2005: Das Modem „sprach“ über die Telefonleitung. Solange man online war, war das Telefon besetzt.'],
-      nl: ['Inbellen op internet met een modem', ['Faxapparaat verstuurt', 'Cassettebandje in de knoop', 'Kortegolfradio zoekt een zender'],
+      nl: ['Inbellen op internet met een modem', ['Faxapparaat verstuurt', 'Cassettebandje in de knoop', 'Zendamateur / 27 MC'],
            'Zo klonk internet tot ongeveer 2005: het modem "praatte" via de telefoonlijn. Zolang je online was, was de telefoon bezet.'] },
     { id: 'fax', zeit: '80', quelle: 'synth',
       de: ['Faxgerät baut eine Verbindung auf', ['Einwahl ins Internet', 'Anrufbeantworter spult zurück', 'Fernschreiber (Telex)'],
@@ -1228,11 +1228,51 @@
            'Jede Taste ist ein Akkord aus zwei Tönen. In den 80ern lösten Tastentelefone die Wählscheibe ab.'],
       nl: ['Druktoetstelefoon kiest een nummer', ['Speelgoedpiano', 'Pinbetaling bij de kassa', 'Liftknoppen'],
            'Elke toets is een akkoord van twee tonen. In de jaren 80 vervingen druktoetstelefoons de draaischijf.'] },
+    { id: 'waehlscheibe', zeit: '70', quelle: 'synth',
+      de: ['Telefon mit Wählscheibe', ['Fahrradklingel wird aufgezogen', 'Küchenwecker wird gestellt', 'Spielzeugauto mit Aufziehmotor'],
+           'Bei der Wählscheibe zählt das Telefon die Klicks beim Zurücklaufen: eine 3 sind drei Klicks, eine 0 zehn. Darum dauerte die 0 am längsten.'],
+      nl: ['Telefoon met draaischijf', ['Fietsbel wordt opgewonden', 'Kookwekker wordt ingesteld', 'Speelgoedauto met opwindmotor'],
+           'Bij de draaischijf telt de telefoon de klikjes bij het terugdraaien: een 3 is drie klikjes, een 0 tien. Daarom duurde de 0 het langst.'] },
+    { id: 'kurzwelle', zeit: '70', quelle: 'synth',
+      de: ['Weltempfänger sucht einen Sender auf Kurzwelle', ['Einwahl ins Internet', 'Theremin (elektronisches Instrument)', 'Funkgerät der Polizei'],
+           'Beim Drehen am Senderknopf pfiff und heulte es zwischen den Stationen. Mit Kurzwelle hörte man Sender aus der ganzen Welt.'],
+      nl: ['Wereldontvanger zoekt een zender op de korte golf', ['Inbellen op internet', 'Theremin (elektronisch instrument)', 'Portofoon van de politie'],
+           'Bij het draaien aan de zenderknop floot en jankte het tussen de stations. Op de korte golf hoorde je zenders van over de hele wereld.'] },
+    { id: 'digitaluhr', zeit: '80', quelle: 'synth',
+      de: ['Digitale Armbanduhr: Wecker und Stundensignal', ['Mikrowelle ist fertig', 'Rauchmelder mit leerer Batterie', 'Taschenrechner'],
+           'In den 80ern piepte es zu jeder vollen Stunde in Klassenzimmern und Büros – die digitale Armbanduhr war der Hit.'],
+      nl: ['Digitaal horloge: wekker en uursignaal', ['Magnetron is klaar', 'Rookmelder met lege batterij', 'Rekenmachine'],
+           'In de jaren 80 piepte het elk heel uur in klaslokalen en kantoren – het digitale horloge was een hit.'] },
+    { id: 'nadeldrucker', zeit: '80', quelle: 'synth',
+      de: ['Nadeldrucker druckt', ['Nähmaschine', 'Elektrischer Rasierer', 'Bohrmaschine'],
+           'Kleine Nadeln hämmerten Punkte aufs Papier – laut, aber unverwüstlich. Dazu Endlospapier mit Lochrand zum Abreißen.'],
+      nl: ['Matrixprinter print', ['Naaimachine', 'Elektrisch scheerapparaat', 'Boormachine'],
+           'Kleine naaldjes hamerden puntjes op het papier – luid maar onverwoestbaar. Met kettingpapier met gaatjesrand om af te scheuren.'] },
+    { id: 'heimcomputer', zeit: '80', quelle: 'synth',
+      de: ['Heimcomputer lädt ein Spiel von Kassette', ['Faxgerät', 'Modem', 'Kaputter Lautsprecher'],
+           'Spiele kamen auf normalen Musikkassetten. Das Laden dauerte oft mehrere Minuten – und manchmal klappte es erst beim dritten Mal.'],
+      nl: ['Thuiscomputer laadt een spel van cassette', ['Faxapparaat', 'Modem', 'Kapotte luidspreker'],
+           'Spellen stonden op gewone muziekcassettes. Laden duurde vaak minuten – en soms lukte het pas de derde keer.'] },
+    { id: 'diskette', zeit: '90', quelle: 'synth',
+      de: ['Diskettenlaufwerk liest', ['Drucker zieht Papier ein', 'Elektrische Zahnbürste', 'Kassettenrekorder spult'],
+           'Der Lesekopf wurde von einem kleinen Schrittmotor bewegt – daher das typische Rattern. Auf eine Diskette passten 1,44 MB.'],
+      nl: ['Diskettestation leest', ['Printer trekt papier in', 'Elektrische tandenborstel', 'Cassetterecorder spoelt'],
+           'De leeskop werd door een klein stappenmotortje bewogen – vandaar het typische geratel. Op een diskette paste 1,44 MB.'] },
+    { id: 'blitz', zeit: '90', quelle: 'synth',
+      de: ['Fotoblitz einer Kompaktkamera lädt auf', ['Mückenstich-Gerät', 'Hörgerät pfeift', 'Fernseher im Standby'],
+           'Das steigende Fiepen war der Blitz-Kondensator, der sich auflud. Erst wenn es still war, konnte man auslösen.'],
+      nl: ['Flitser van een compactcamera laadt op', ['Muggenverjager', 'Fluitend gehoorapparaat', 'Tv op stand-by'],
+           'Het stijgende gepiep was de condensator van de flitser die oplaadde. Pas als het stil was, kon je afdrukken.'] },
+    { id: 'polyphon', zeit: '00', quelle: 'synth',
+      de: ['Mehrstimmiger Handy-Klingelton', ['Spieluhr', 'Musikalische Grußkarte', 'Eiswagen-Melodie'],
+           'Ab etwa 2002 konnten Handys mehrere Töne gleichzeitig spielen. Klassik wie „Für Elise“ (Beethoven) war ein beliebter Klingelton.'],
+      nl: ['Meerstemmige beltoon van een mobieltje', ['Speeldoos', 'Muzikale wenskaart', 'IJscowagen'],
+           'Vanaf ongeveer 2002 konden mobieltjes meerdere tonen tegelijk spelen. Klassiek zoals "Für Elise" (Beethoven) was een populaire beltoon.'] },
   ]; }
 
   function tonStarten() {
     const L = {
-      nl: { titel: 'Geluiden-tijdreis', wie: 'Wie speelt er mee?', naam: 'Speler', los: 'Start ▸', luister: 'Luister en raad: wat is dit?',
+      nl: { titel: 'Geluiden-tijdreis', wie: 'Wie speelt er mee?', wieviel: 'Hoeveel geluiden?', alle: n => `alle ${n}`, naam: 'Speler', los: 'Start ▸', luister: 'Luister en raad: wat is dit?',
             stufen: [['2 s', 3], ['5 s', 2], ['alles', 1]], pkt: 'pnt', wat: 'Wat hoor je?', wanneer: 'Wanneer was dit dagelijkse kost?',
             zeiten: { 70: 'jaren 70', 80: 'jaren 80', 90: 'jaren 90', '00': 'jaren 00' }, erstHoeren: 'Tik eerst op ▶ 2 s.',
             goed: p => `Goed! +${p}`, fout: 'Helaas fout', zeitGoed: 'Precies! +1', zeitBijna: 'Bijna! +½', zeitFout: 'Ander decennium',
@@ -1240,7 +1280,7 @@
             eind: 'Eindstand 🎉', opnieuw: '↺ Nog een keer', stil: '🔈 Geen geluid? Zet je telefoon niet op stil.',
             fuss: 'Geluiden: zelf gemaakt (Web Audio) · modem: Wikimedia Commons (publiek domein)',
             titels: ['Tijdreiziger ⏳', 'Museumsuppoost 🏛️', 'Oor van de eeuw 👂', 'Geluidsarcheoloog 🔎'] },
-      de: { titel: 'Geräusch-Zeitreise', wie: 'Wer spielt mit?', naam: 'Spieler', los: 'Start ▸', luister: 'Hör hin und rate: Was ist das?',
+      de: { titel: 'Geräusch-Zeitreise', wie: 'Wer spielt mit?', wieviel: 'Wie viele Geräusche?', alle: n => `alle ${n}`, naam: 'Spieler', los: 'Start ▸', luister: 'Hör hin und rate: Was ist das?',
             stufen: [['2 s', 3], ['5 s', 2], ['ganz', 1]], pkt: 'Pkt.', wat: 'Was hörst du?', wanneer: 'Wann war das Alltag?',
             zeiten: { 70: '70er', 80: '80er', 90: '90er', '00': '2000er' }, erstHoeren: 'Tippe zuerst auf ▶ 2 s.',
             goed: p => `Richtig! +${p}`, fout: 'Leider falsch', zeitGoed: 'Genau! +1', zeitBijna: 'Knapp! +½', zeitFout: 'Anderes Jahrzehnt',
@@ -1342,21 +1382,120 @@
       },
       testbild(d, t) { ton(d, 'sine', 1000, t, 7, 0.14); return 7; },
       roehre(d, t) {
-        rausch(d, t, 0.04, 0.4, 'highpass', 2000);                                  // Klack
-        const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-        o.type = 'sawtooth'; o.frequency.value = 50; f.type = 'lowpass'; f.frequency.value = 400;
-        g.gain.setValueAtTime(0.0001, t + 0.1); g.gain.exponentialRampToValueAtTime(0.5, t + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
-        o.connect(f); f.connect(g); g.connect(d); o.start(t + 0.1); o.stop(t + 1.5);            // Wumm (Entmagnetisierung)
-        ton(d, 'sine', 15625, t + 0.3, 6.7, 0.05);                                  // Zeilenfrequenz
-        rausch(d, t + 1.3, 5.7, 0.12, 'highpass', 900, 0.5);                       // Schneegestöber
+        rausch(d, t, 0.03, 0.5, 'bandpass', 1800, 1);                               // Schalter: Klack
+        ton(d, 'square', 90, t, 0.02, 0.15);
+        // Entmagnetisierung: lautes Netzbrummen 50 Hz mit Obertönen, schnell an, langsam abklingend
+        const g = ctx.createGain(), f = ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.setValueAtTime(900, t + 0.12); f.frequency.exponentialRampToValueAtTime(250, t + 1.6);
+        g.gain.setValueAtTime(0.0001, t + 0.12); g.gain.exponentialRampToValueAtTime(0.55, t + 0.17);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+        f.connect(g); g.connect(d);
+        for (const [fr, typ, v] of [[50, 'square', 0.5], [100, 'sawtooth', 0.35], [150, 'square', 0.15]]) {
+          const o = ctx.createOscillator(), og = ctx.createGain(); o.type = typ; o.frequency.value = fr; og.gain.value = v;
+          o.connect(og); og.connect(f); o.start(t + 0.12); o.stop(t + 1.9);
+        }
+        rausch(d, t + 0.15, 0.9, 0.12, 'bandpass', 320, 4);                         // Blech schwingt mit
+        for (let i = 0; i < 14; i++) rausch(d, t + 0.3 + Math.random() * 1.6, 0.006, 0.35, 'highpass', 3000);   // statisches Knistern
+        ton(d, 'sine', 15625, t + 0.4, 6.6, 0.05);                                  // Zeilenfrequenz
+        rausch(d, t + 1.6, 5.4, 0.12, 'highpass', 900, 0.5);                       // Schneegestöber
         return 7;
       },
       tennis(d, t) {
-        const p = s => ton(d, 'square', 459, s, 0.096, 0.1), w = s => ton(d, 'square', 226, s, 0.016, 0.12);
+        const p = s => ton(d, 'square', 459, s, 0.096, 0.1), w = s => ton(d, 'square', 226, s, 0.016, 0.14);
+        let s = t + 0.3, takt = 1.6;
+        for (let i = 0; i < 5; i++) { p(s); w(s + takt / 2); s += takt; takt = Math.max(1.15, takt - 0.1); }
+        p(s); s += 1.3; ton(d, 'square', 490, s, 0.257, 0.1);
+        return s + 0.8 - t;
+      },
+      waehlscheibe(d, t) {
+        const klick = (s, v) => { rausch(d, s, 0.012, v, 'bandpass', 2600, 1.5); ton(d, 'square', 160, s, 0.01, v * 0.35); };
+        klick(t, 0.5); ton(d, 'sine', 425, t + 0.15, 1.0, 0.1);                      // Hörer ab, Wählton
+        let s = t + 1.3;
+        for (const z of [0, 4, 0, 2, 3]) {
+          const n = z || 10;
+          const auf = 0.25 + n * 0.06;                                               // Aufziehen: feines Ratschen
+          for (let x = 0; x < auf; x += 0.035) klick(s + x, 0.08);
+          rausch(d, s, auf, 0.04, 'bandpass', 900, 2);
+          s += auf + 0.08;
+          rausch(d, s, n * 0.1, 0.05, 'bandpass', 700, 3);                           // Rücklauf surrt …
+          for (let k = 0; k < n; k++) klick(s + k * 0.1, 0.35);                        // … und zählt: 10 Impulse/s
+          s += n * 0.1 + 0.35;
+        }
+        return s - t;
+      },
+      kurzwelle(d, t) {
+        rausch(d, t, 7, 0.08, 'bandpass', 1800, 0.4);
+        const o = ton(d, 'sine', 3200, t, 7, 0.06);
+        const wege = [3200, 400, 2600, 150, 1500, 900, 2200, 300];
+        wege.forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + 0.9 * (i + 1)));
+        const o2 = ton(d, 'sine', 1200, t + 2, 4, 0.03);
+        for (let x = 2; x < 6; x += 0.12) o2.frequency.setValueAtTime(1200 + Math.sin(x * 9) * 300, t + x);
+        let s = t + 4.6;                                                             // ferner Morsefunk
+        for (const z of '-.-..-'.split('')) { const l = z === '.' ? 0.07 : 0.21; ton(d, 'sine', 700, s, l, 0.04); s += l + 0.07; }
+        return 7;
+      },
+      digitaluhr(d, t) {
+        ton(d, 'square', 4096, t, 0.07, 0.08); ton(d, 'square', 4096, t + 0.2, 0.07, 0.08);   // Stundensignal piep-piep
+        let s = t + 1.4;
+        for (let r = 0; r < 5; r++) { for (let i = 0; i < 4; i++) ton(d, 'square', 4096, s + i * 0.12, 0.06, 0.08); s += 1.0; }
+        return s - t;
+      },
+      nadeldrucker(d, t) {
         let s = t + 0.2;
-        for (let i = 0; i < 5; i++) { p(s); w(s + 0.55); s += 1.1; }
-        p(s); s += 0.8; ton(d, 'square', 490, s, 0.257, 0.1);
-        return s + 0.6 - t;
+        for (let z = 0; z < 4; z++) {
+          const dauer = 1.0 + Math.random() * 0.3;
+          const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+          o.type = 'square'; o.frequency.value = z % 2 ? 640 : 600; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.8;
+          g.gain.setValueAtTime(0, s);
+          for (let x = 0; x < dauer; x += 0.006) g.gain.setValueAtTime(Math.random() < 0.6 ? 0.35 : 0, s + x);
+          g.gain.setValueAtTime(0, s + dauer);
+          o.connect(f); f.connect(g); g.connect(d); o.start(s); o.stop(s + dauer + 0.01);
+          s += dauer;
+          const k = ton(d, 'sawtooth', 110, s, 0.35, 0.05); k.frequency.linearRampToValueAtTime(70, s + 0.35);   // Wagenrücklauf
+          rausch(d, s + 0.35, 0.05, 0.25, 'lowpass', 600);                                                       // Zeilenvorschub
+          s += 0.45;
+        }
+        return s - t;
+      },
+      heimcomputer(d, t) {
+        ton(d, 'square', 1800, t, 2.0, 0.05);                                       // Vorspann-Ton
+        const o = ton(d, 'square', 2400, t + 2.1, 4.4, 0.05);
+        for (let x = 0; x < 4.4; x += 0.004) o.frequency.setValueAtTime(Math.random() < 0.5 ? 2400 : 1200, t + 2.1 + x);
+        rausch(d, t, 6.5, 0.02, 'highpass', 4000);                                  // Bandrauschen
+        return 6.6;
+      },
+      diskette(d, t) {
+        rausch(d, t, 0.05, 0.4, 'lowpass', 700);                                    // Diskette rein: Klack
+        const motor = ton(d, 'sawtooth', 45, t + 0.3, 5.8, 0.04);
+        let s = t + 0.6;
+        while (s < t + 5.6) {
+          const dauer = 0.06 + Math.random() * 0.3, f = [180, 220, 260, 320, 400][Math.floor(Math.random() * 5)];
+          const o = ton(d, 'square', f, s, dauer, 0.09);
+          if (Math.random() < 0.3) o.frequency.linearRampToValueAtTime(f * 1.3, s + dauer);
+          rausch(d, s, 0.01, 0.2, 'bandpass', 1500, 2);
+          s += dauer + 0.05 + Math.random() * 0.35;
+        }
+        return 6.2;
+      },
+      blitz(d, t) {
+        const lade = s => { const o = ton(d, 'sine', 1800, s, 2.8, 0.05); o.frequency.exponentialRampToValueAtTime(9500, s + 2.6); };
+        lade(t);
+        rausch(d, t + 3.2, 0.03, 0.5, 'bandpass', 2500, 1); rausch(d, t + 3.23, 0.15, 0.25, 'lowpass', 1200);   // Auslöser + Blitz
+        lade(t + 3.7);
+        return 6.6;
+      },
+      polyphon(d, t) {
+        // Für Elise (Beethoven, gemeinfrei): Melodie + Begleitung
+        const u = 0.17;
+        const mel = [[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3],[0,0],[60,1],[64,1],[69,1],[71,3],[64,1],[68,1],[71,1],[72,3],[64,1],[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3]];
+        const bass = { 8: [45, 52, 57], 13: [40, 52, 56], 17: [45, 52, 57], 27: [45, 52, 57] };
+        let s = t + 0.1;
+        mel.forEach(([n, l], i) => {
+          if (n) ton(d, 'triangle', NOTE(n), s, u * l * 0.9, 0.11);
+          if (bass[i]) bass[i].forEach((b, j) => ton(d, 'sine', NOTE(b), s + j * u, u * 0.9, 0.09));
+          s += u * l;
+        });
+        return s + 0.5 - t;
       },
     };
 
@@ -1416,13 +1555,22 @@
       const namen = el('div', 'namen');
       const inputs = [0, 1, 2, 3].map(i => { const inp = el('input'); inp.placeholder = `${L.naam} ${i + 1}`; inp.value = gespeichert[i] || ''; inp.maxLength = 14; namen.append(inp); return inp; });
       k.append(namen, el('p', 'klein', L.stil)); box.append(k);
+      const k2 = el('div', 'karte'); k2.append(el('h2', '', L.wieviel));
+      const reihe = el('div', 'wahlreihe drei');
+      let anzahl = 8;
+      for (const n of [8, 12, alle.length]) {
+        const b = el('button', n === anzahl ? 'an' : '', n === alle.length ? L.alle(n) : String(n));
+        b.onclick = () => { anzahl = n; reihe.querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); };
+        reihe.append(b);
+      }
+      k2.append(reihe); box.append(k2);
       const a = el('div', 'aktionen eins'); const los = el('button', 'gross weiter', L.los); a.append(los); box.append(a);
       los.onclick = () => {
         ctxHolen();   // Ton freischalten (braucht einen Fingertipp)
         const n = inputs.map(i => i.value.trim()).filter(Boolean);
         spieler = (n.length ? n : [`${L.naam} 1`]).map(name => ({ name, pkt: 0 }));
         try { localStorage.setItem('qb_slim_namen', JSON.stringify(inputs.map(i => i.value.trim()))); } catch (e) {}
-        runde = mischen(alle); nr = 0; aktiv = 0;
+        runde = mischen(alle).slice(0, anzahl); nr = 0; aktiv = 0;
         zeigen();
       };
     }
